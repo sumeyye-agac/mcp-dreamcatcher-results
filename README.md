@@ -1,4 +1,4 @@
-# mcp-har-benchmark
+# mcp-dreamcatcher-results
 
 A minimal MCP server that exposes a research benchmark leaderboard to a language model. It is built on the official MCP Python SDK (`MCPServer`).
 
