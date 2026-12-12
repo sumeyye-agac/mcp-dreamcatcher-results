@@ -10,7 +10,7 @@ The runs cover three architectures: a CRNN teacher (`crnn`, 73,411 parameters) a
 
 ## The point
 
-The leaderboard has 68 columns. Most of them are checkpoint paths, git SHAs and optimizer state. The tools return 15. The whole exercise is choosing which fields a model needs and writing docstrings that state the valid argument values and which direction is better for each metric.
+The leaderboard has 68 columns. Most of them are checkpoint paths, git SHAs and optimizer state. The tools return 16. The whole exercise is choosing which fields a model needs and writing docstrings that state the valid argument values and which direction is better for each metric.
 
 ## What the ablation showed
 
@@ -19,7 +19,7 @@ With `list_runs` described as "Get benchmark data.", the generated tool schema i
 ## Tools
 
 - `list_runs(model="", kd_only=False)`: curated fields for matching runs, optionally filtered by architecture or to distillation runs only.
-- `best_run(metric="test_f1")`: the single best run by `test_f1` or `test_acc` (higher is better).
+- `best_run(metric="best_val_f1")`: the single best run by `best_val_f1` (default, validation macro F1, use it to choose a model), `test_f1` or `test_acc` (for reporting). Higher is better.
 - `compare_to_teacher(run_name)`: for a distilled run, its test F1 against the teacher's, the difference in percentage points, and the compression ratio.
 
 ## Running it

@@ -15,10 +15,11 @@ from mcp.server.mcpserver.exceptions import ToolError
 CSV_PATH = Path(__file__).parent / "leaderboard.csv"
 
 VALID_MODELS = ("crnn", "tinycnn", "tinycnn_cbam")
-VALID_METRICS = ("test_f1", "test_acc")
+VALID_METRICS = ("best_val_f1", "test_f1", "test_acc")
 
 INT_FIELDS = ("params", "cbam_reduction", "cbam_sa_kernel")
 FLOAT_FIELDS = (
+    "best_val_f1",
     "test_f1",
     "test_acc",
     "test_recall_macro",
@@ -33,6 +34,7 @@ CURATED_FIELDS = (
     "run_name",
     "model",
     "teacher_model",
+    "best_val_f1",
     "test_f1",
     "test_acc",
     "test_recall_macro",
@@ -90,7 +92,7 @@ def _find_teacher(teacher_model: str) -> dict[str, Any]:
     raise ToolError(f"No baseline run found for teacher model '{teacher_model}'.")
 
 
-mcp = MCPServer("HARBenchmark")
+mcp = MCPServer("DreamCatcherResults")
 
 
 @mcp.tool()
@@ -101,11 +103,12 @@ def list_runs(model: str = "", kd_only: bool = False) -> list[dict[str, Any]]:
     breathe, snore). There are 29 runs in total. Each returned run is a dict
     of curated fields; fields that do not apply to a run are omitted:
       - run_name, model, params, model_size_mb, cpu_latency_ms: every run
-      - test_f1 (macro F1), test_acc (accuracy), test_recall_macro (macro
-        recall), test_balanced_acc (balanced accuracy), all 0-1: every run
+      - best_val_f1 (macro F1 on the validation set), test_f1 (macro F1),
+        test_acc (accuracy), test_recall_macro (macro recall),
+        test_balanced_acc (balanced accuracy), all 0-1: every run
       - teacher_model, alpha, tau, compression_ratio: distillation runs only
       - cbam_reduction, cbam_sa_kernel: tinycnn_cbam runs only
-    Higher is better: test_f1, test_acc, test_recall_macro, test_balanced_acc,
+    Higher is better: best_val_f1, test_f1, test_acc, test_recall_macro, test_balanced_acc,
     compression_ratio. Lower is better: params, model_size_mb, cpu_latency_ms.
 
     Args:
@@ -132,8 +135,8 @@ def list_runs(model: str = "", kd_only: bool = False) -> list[dict[str, Any]]:
 
 
 @mcp.tool()
-def best_run(metric: str = "test_f1") -> dict[str, Any]:
-    """Return the single best run across all 29 runs by a test-set metric.
+def best_run(metric: str = "best_val_f1") -> dict[str, Any]:
+    """Return the single best run across all 29 runs by one metric.
 
     Higher is better for every allowed metric, so this returns the run with
     the maximum value. Ties are broken by leaderboard order. The result has
@@ -141,8 +144,10 @@ def best_run(metric: str = "test_f1") -> dict[str, Any]:
 
     Args:
         metric: Must be exactly one of:
-            "test_f1" (macro F1 on the test set, 0-1, default),
-            "test_acc" (accuracy on the test set, 0-1).
+            "best_val_f1" (macro F1 on the validation set, 0-1, default).
+            Use this one to choose a model.
+            "test_f1" (macro F1 on the test set, 0-1) and
+            "test_acc" (accuracy on the test set, 0-1) are for reporting.
     """
     if metric not in VALID_METRICS:
         raise ToolError(
